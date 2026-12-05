@@ -1,0 +1,18 @@
+[Unit]
+Description=X-Node Agent (sing-box 节点侧 Agent)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Agent 需要写入 sing-box 配置并执行 reload 命令，因此以 root 运行。
+User=root
+ExecStart=/usr/local/bin/xnode-agent -config /etc/xnode-agent/config.json
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+# 只允许 Agent 修改自身状态目录与 sing-box 配置目录。
+ReadWritePaths=/etc/xnode-agent /etc/sing-box
+
+[Install]
+WantedBy=multi-user.target

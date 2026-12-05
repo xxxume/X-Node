@@ -1,0 +1,36 @@
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "tuic",
+      "tag": {{ json .Inbound.Tag }},
+      "listen": {{ json .Inbound.Listen }},
+      "listen_port": {{ .Inbound.ListenPort }},
+      "users": [
+        {{- range $i, $c := .Clients }}
+        {{- if $i }},{{ end }}
+        {"name": {{ json $c.Email }}, "uuid": {{ json $c.UUID }}, "password": {{ json $c.Password }}}
+        {{- end }}
+      ],
+      "congestion_control": {{ json (default "bbr" .Params.congestion_control) }},
+      "tls": {
+        "enabled": true,
+        "alpn": ["h3"],
+        "server_name": {{ json (default .Server.PublicIP .Params.sni) }},
+        "certificate_path": {{ json (default "/etc/sing-box/cert.pem" .Params.cert_path) }},
+        "key_path": {{ json (default "/etc/sing-box/key.pem" .Params.key_path) }}
+      }
+    }
+  ],
+  "outbounds": [{ "type": "direct", "tag": "direct" }],
+  "experimental": {
+    "v2ray_api": {
+      "listen": {{ json .Stats.Listen }},
+      "stats": {
+        "enabled": true,
+        "users": [{{ range $i, $c := .Clients }}{{ if $i }},{{ end }}{{ json $c.Email }}{{ end }}]
+      }
+    },
+    "clash_api": { "external_controller": "127.0.0.1:9090" }
+  }
+}

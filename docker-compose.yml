@@ -1,0 +1,31 @@
+# X-Node 面板 compose 示例。
+# 使用前复制 .env.example 为 .env 并按需修改；数据目录务必持久化。
+services:
+  panel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: xnode-panel:latest
+    container_name: xnode-panel
+    # 备份恢复后进程会自行退出等待重启，该策略保证服务自动拉起。
+    restart: unless-stopped
+    ports:
+      - "${XN_BIND:-0.0.0.0}:${XN_PORT:-8080}:8080"
+    environment:
+      XN_LISTEN: ":8080"
+      XN_DATA_DIR: /data
+      XN_TZ: ${XN_TZ:-Asia/Shanghai}
+      XN_PUBLIC_URL: ${XN_PUBLIC_URL:-}
+      XN_ADMIN_USERNAME: ${XN_ADMIN_USERNAME:-admin}
+      XN_ADMIN_PASSWORD: ${XN_ADMIN_PASSWORD:-}
+      XN_JWT_SECRET: ${XN_JWT_SECRET:-}
+      XN_MASTER_KEY: ${XN_MASTER_KEY:-}
+      XN_LOG_LEVEL: ${XN_LOG_LEVEL:-info}
+    volumes:
+      - ${XN_DATA_VOLUME:-./data}:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>X-Node 面板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: #f5f7fa; color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .card {
+      width: min(760px, 94vw); padding: 36px; border-radius: 8px;
+      background: #fff; border: 1px solid #efefef; box-shadow: 0 2px 12px rgba(0, 0, 0, .04);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 20px; color: #8a919f; line-height: 1.7; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    a.entry {
+      display: block; padding: 18px; border-radius: 6px; text-decoration: none;
+      border: 1px solid #e8eaef; color: #333; transition: border-color .15s;
+    }
+    a.entry:hover { border-color: #18a058; }
+    a.entry b { display: block; margin-bottom: 6px; font-size: 15px; color: #18a058; }
+    a.entry span { font-size: 13px; color: #8a919f; }
+    .foot { margin-top: 24px; font-size: 12px; color: #b0b6c1; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>X-Node 面板</h1>
+    <p>轻量多机 sing-box 管理面板。请选择入口登录。</p>
+    <div class="grid">
+      <a class="entry" href="/admin/">
+        <b>管理后台</b>
+        <span>服务器、节点、模板、套餐、用户、备份与设置</span>
+      </a>
+      <a class="entry" href="/portal/">
+        <b>用户中心</b>
+        <span>套餐用量、我的节点、订阅链接与访问记录</span>
+      </a>
+    </div>
+    <div class="foot">API 入口 /api/v1 · 健康检查 /healthz</div>
+  </main>
+</body>
+</html>

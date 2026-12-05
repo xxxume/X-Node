@@ -1,0 +1,29 @@
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "tag": {{ json .Inbound.Tag }},
+      "listen": {{ json .Inbound.Listen }},
+      "listen_port": {{ .Inbound.ListenPort }},
+      "method": {{ json (default "2022-blake3-aes-128-gcm" .Params.method) }},
+      "users": [
+        {{- range $i, $c := .Clients }}
+        {{- if $i }},{{ end }}
+        {"name": {{ json $c.Email }}, "password": {{ json $c.Password }}}
+        {{- end }}
+      ]
+    }
+  ],
+  "outbounds": [{ "type": "direct", "tag": "direct" }],
+  "experimental": {
+    "v2ray_api": {
+      "listen": {{ json .Stats.Listen }},
+      "stats": {
+        "enabled": true,
+        "users": [{{ range $i, $c := .Clients }}{{ if $i }},{{ end }}{{ json $c.Email }}{{ end }}]
+      }
+    },
+    "clash_api": { "external_controller": "127.0.0.1:9090" }
+  }
+}

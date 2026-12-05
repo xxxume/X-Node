@@ -1,0 +1,1 @@
+vless://{{ .UUID }}@{{ .Address }}:{{ .Port }}?encryption=none&security=tls&sni={{ urlquery .SNI }}&type=ws&path={{ urlquery (default "/ws" .Params.path) }}&host={{ urlquery (default .SNI .Params.host) }}#{{ urlquery .Name }}

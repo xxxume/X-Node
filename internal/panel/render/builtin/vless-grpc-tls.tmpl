@@ -1,0 +1,38 @@
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": {{ json .Inbound.Tag }},
+      "listen": {{ json .Inbound.Listen }},
+      "listen_port": {{ .Inbound.ListenPort }},
+      "users": [
+        {{- range $i, $c := .Clients }}
+        {{- if $i }},{{ end }}
+        {"name": {{ json $c.Email }}, "uuid": {{ json $c.UUID }}{{ if $c.Flow }}, "flow": {{ json $c.Flow }}{{ end }}}
+        {{- end }}
+      ],
+      "transport": {
+        "type": "grpc",
+        "service_name": {{ json (default "grpc" .Params.service_name) }}
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": {{ json (default .Server.PublicIP .Params.sni) }},
+        "certificate_path": {{ json (default "/etc/sing-box/cert.pem" .Params.cert_path) }},
+        "key_path": {{ json (default "/etc/sing-box/key.pem" .Params.key_path) }}
+      }
+    }
+  ],
+  "outbounds": [{ "type": "direct", "tag": "direct" }],
+  "experimental": {
+    "v2ray_api": {
+      "listen": {{ json .Stats.Listen }},
+      "stats": {
+        "enabled": true,
+        "users": [{{ range $i, $c := .Clients }}{{ if $i }},{{ end }}{{ json $c.Email }}{{ end }}]
+      }
+    },
+    "clash_api": { "external_controller": "127.0.0.1:9090" }
+  }
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=X-Node Panel (sing-box 多机管理面板)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xnode
+Group=xnode
+EnvironmentFile=/etc/xnode-panel.env
+ExecStart=/usr/local/bin/xnode-panel
+WorkingDirectory=/var/lib/xnode
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/xnode
+
+[Install]
+WantedBy=multi-user.target

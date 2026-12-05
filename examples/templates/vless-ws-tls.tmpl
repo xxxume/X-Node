@@ -1,0 +1,57 @@
+{{/*
+  示例自定义模板：VLESS + WebSocket + TLS。
+  在面板「模板管理」中新建模板时，把本文件内容粘贴到「服务端配置」，把
+  vless-ws-tls.share 内容粘贴到「分享链接模板」。
+
+  可用变量（与服务端配置、分享链接同源）：
+    .Server.ID/.Name/.PublicIP/.Region
+    .Inbound.ID/.Name/.Tag/.Protocol/.Listen/.ListenPort/.TLSMode
+    .Endpoint.Host/.Port/.Remark        （分享链接渲染时可用）
+    .Client.UUID/.Password/.Email/.Flow （单条分享链接渲染时可用）
+    .Clients                            （服务端配置渲染时的全部用户）
+    .Stats.Listen                       （v2ray 统计监听地址，来自设置）
+    .Params.xxx                         （节点参数 JSON 中的字段）
+    .Address/.Port/.Name/.UUID/.Password/.PublicKey/.ShortID/.SNI
+
+  可用函数：json / default / join / upper / lower / b64 / b64url / dict，
+  以及 Go 模板内置的 printf、urlquery 等。
+  注意：模板必须渲染出完整、合法的 sing-box 服务端 JSON。
+*/}}
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": {{ json .Inbound.Tag }},
+      "listen": {{ json .Inbound.Listen }},
+      "listen_port": {{ .Inbound.ListenPort }},
+      "users": [
+        {{- range $i, $c := .Clients }}
+        {{- if $i }},{{ end }}
+        {"name": {{ json $c.Email }}, "uuid": {{ json $c.UUID }}{{ if $c.Flow }}, "flow": {{ json $c.Flow }}{{ end }}}
+        {{- end }}
+      ],
+      "transport": {
+        "type": "ws",
+        "path": {{ json (default "/ws" .Params.path) }}
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": {{ json (default .Server.PublicIP .Params.sni) }},
+        "certificate_path": {{ json (default "/etc/sing-box/cert.pem" .Params.cert_path) }},
+        "key_path": {{ json (default "/etc/sing-box/key.pem" .Params.key_path) }}
+      }
+    }
+  ],
+  "outbounds": [{ "type": "direct", "tag": "direct" }],
+  "experimental": {
+    "v2ray_api": {
+      "listen": {{ json .Stats.Listen }},
+      "stats": {
+        "enabled": true,
+        "users": [{{ range $i, $c := .Clients }}{{ if $i }},{{ end }}{{ json $c.Email }}{{ end }}]
+      }
+    },
+    "clash_api": { "external_controller": "127.0.0.1:9090" }
+  }
+}

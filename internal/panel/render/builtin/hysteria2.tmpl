@@ -1,0 +1,42 @@
+{
+  "log": { "level": "info", "timestamp": true },
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "tag": {{ json .Inbound.Tag }},
+      "listen": {{ json .Inbound.Listen }},
+      "listen_port": {{ .Inbound.ListenPort }},
+      "users": [
+        {{- range $i, $c := .Clients }}
+        {{- if $i }},{{ end }}
+        {"name": {{ json $c.Email }}, "password": {{ json $c.Password }}}
+        {{- end }}
+      ],
+      {{- if .Params.obfs }}
+      "obfs": {
+        "type": {{ json .Params.obfs }},
+        "password": {{ json .Params.obfs_password }}
+      },
+      {{- end }}
+      "tls": {
+        "enabled": true,
+        "alpn": ["h3"],
+        "server_name": {{ json (default .Server.PublicIP .Params.sni) }},
+        "certificate_path": {{ json (default "/etc/sing-box/cert.pem" .Params.cert_path) }},
+        "key_path": {{ json (default "/etc/sing-box/key.pem" .Params.key_path) }}
+      },
+      "masquerade": {{ json (default "https://www.bing.com" .Params.masquerade) }}
+    }
+  ],
+  "outbounds": [{ "type": "direct", "tag": "direct" }],
+  "experimental": {
+    "v2ray_api": {
+      "listen": {{ json .Stats.Listen }},
+      "stats": {
+        "enabled": true,
+        "users": [{{ range $i, $c := .Clients }}{{ if $i }},{{ end }}{{ json $c.Email }}{{ end }}]
+      }
+    },
+    "clash_api": { "external_controller": "127.0.0.1:9090" }
+  }
+}

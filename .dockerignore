@@ -1,0 +1,13 @@
+.git
+.gitignore
+.trae
+.vscode
+.screenshots
+.tmp-panel
+data
+deploy
+docs
+frontend/node_modules
+*.md
+xnode-panel
+xnode-agent
